@@ -54,6 +54,10 @@ DEFAULT_KEEPALIVE = 0  # s, 0 = do not rewrite the power setpoint periodically
 DEFAULT_MAX_AGE = 0  # s, 0 = keep the Modbus link open (it is renewed after a failed request anyway)
 DEFAULT_DETAIL_INTERVAL = 60  # s, experimental block (daily energies, slow)
 MIN_DETAIL_INTERVAL = 10
-FALLBACK_MAX_POWER = 12000  # W, used until max charge/discharge rates are read
+# W, bounds of the power setpoint entity. Fixed on purpose: the device caps the
+# setpoint to the BMS charge/discharge limits (40074 / 40075) itself. Bounds that
+# followed those limits made Home Assistant reject a setpoint during the
+# end-of-charge taper (limit near 0) instead of letting the device cap it.
+SETPOINT_LIMIT = 12000
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.NUMBER, Platform.SENSOR]

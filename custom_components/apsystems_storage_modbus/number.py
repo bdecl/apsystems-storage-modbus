@@ -18,7 +18,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from . import StorageConfigEntry
-from .const import FALLBACK_MAX_POWER
+from .const import SETPOINT_LIMIT
 from .entity import StorageEntity
 
 SET_POWER = NumberEntityDescription(
@@ -61,12 +61,12 @@ class StorageNumber(StorageEntity, NumberEntity):
 
 
 class PowerSetpoint(StorageNumber):
-    """Signed setpoint: > 0 discharge, < 0 charge, 0 standby."""
+    """Signed setpoint: > 0 discharge, < 0 charge, 0 standby.
 
-    @property
-    def native_min_value(self) -> float:
-        return -(self.coordinator.data.get("max_charge_rate") or FALLBACK_MAX_POWER)
+    The bounds are fixed (SETPOINT_LIMIT). The device itself caps the setpoint
+    to the BMS limits it reports (max charge / discharge rate sensors), so a
+    request above them is accepted and capped, not rejected.
+    """
 
-    @property
-    def native_max_value(self) -> float:
-        return self.coordinator.data.get("max_discharge_rate") or FALLBACK_MAX_POWER
+    _attr_native_min_value = -SETPOINT_LIMIT
+    _attr_native_max_value = SETPOINT_LIMIT
