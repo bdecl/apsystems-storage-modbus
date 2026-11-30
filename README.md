@@ -199,6 +199,11 @@ Step by step:
 | Binary sensor | Battery alarm, PCS alarm (`problem`), with the active flags as attribute |
 | Number | **Power setpoint** (register 40183, W, `< 0` charge, `> 0` discharge, `0` standby), **SoC reserve min / max** |
 
+The power setpoint accepts −12000 to +12000 W whatever the battery state. The
+device caps it to the limits the BMS reports (*Max charge rate* / *Max
+discharge rate*): during the end-of-charge taper a request of −6000 W is
+written and the device charges at what the BMS accepts.
+
 L2/L3 entities are only created for three-phase units (ELT-6 to ELT-12).
 Single-phase and split-phase units (ELS-5K, LSA-6, LSH-6, ELT-11K / ELS-11.4)
 get L1 and the totals.

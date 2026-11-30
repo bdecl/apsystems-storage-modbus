@@ -75,10 +75,30 @@ async def test_three_phase(hass: HomeAssistant, elt):
     num = _eid(hass, "set_power")
     st = hass.states.get(num)
     assert float(st.state) == 2203
-    assert st.attributes["min"] == -12000 and st.attributes["max"] == 11160
+    assert st.attributes["min"] == -12000 and st.attributes["max"] == 12000
     await hass.services.async_call(
         "number", "set_value", {"entity_id": num, "value": -1500}, blocking=True)
     assert float(hass.states.get(num).state) == -1500
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_setpoint_above_bms_limit_is_written(hass: HomeAssistant, elt):
+    """End-of-charge taper: the BMS charge limit falls near 0. A setpoint above it
+    must still reach the device, which caps it, instead of being rejected by
+    Home Assistant's number range check."""
+    port, server = elt
+    entry = await _setup(hass, port, "3")
+    await server.context.async_setValues(1, 6, BASE + 74, [484])  # 40074: max charge 484 W
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    num = _eid(hass, "set_power")
+    assert hass.states.get(num).attributes["min"] == -12000
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": num, "value": -6000}, blocking=True)
+    raw = (await server.context.async_getValues(1, 3, BASE + 183, 1))[0]
+    assert raw == 0x10000 - 6000
 
     assert await hass.config_entries.async_unload(entry.entry_id)
 
