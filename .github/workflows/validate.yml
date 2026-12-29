@@ -61,12 +61,13 @@ jobs:
           esac
       # The test packages do not install integration requirements: take them
       # from the installed Home Assistant, so each release gets its own versions.
-      # The simulated device then needs pymodbus 3.16 or newer.
+      # The simulated device then needs pymodbus 3.16; 3.17 renamed ModbusPDU, which
+      # Home Assistant's modbus integration still imports.
       - name: Install the requirements of Home Assistant's modbus integration
         run: |
           python .github/scripts/modbus_requirements.py > modbus-requirements.txt
           cat modbus-requirements.txt
           pip install -r modbus-requirements.txt
-          pip install "pymodbus>=3.16"
+          pip install "pymodbus>=3.16,<3.17"
       - run: python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
       - run: cd tests_ha && pytest -q --rootdir=. .
